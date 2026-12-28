@@ -69,6 +69,7 @@ export class H5PEditorComponent extends HTMLElement {
     privateLoadContentCallback;
     resizeObserver;
     root;
+    lastRenderId = 0;
     static initTemplate() {
         // We create the static template only once
         if (!H5PEditorComponent.template) {
@@ -105,7 +106,10 @@ export class H5PEditorComponent extends HTMLElement {
      * Called when the component is added to the DOM.
      */
     async connectedCallback() {
-        this.appendChild(H5PEditorComponent.template.content.cloneNode(true));
+        // A component moved in the DOM connects again and would get a second editor.
+        if (!this.querySelector('.h5p-editor-component-root')) {
+            this.appendChild(H5PEditorComponent.template.content.cloneNode(true));
+        }
         this.root = this.querySelector('.h5p-editor-component-root');
         this.resizeObserver = new ResizeObserver(() => {
             this.resize();
@@ -245,6 +249,10 @@ export class H5PEditorComponent extends HTMLElement {
         if (!contentId) {
             return;
         }
+        // Connecting, the content id and the load callback each start a render. Only the latest
+        // one may touch the DOM, or the editor shows twice.
+        this.lastRenderId += 1;
+        const renderId = this.lastRenderId;
         let editorModel;
         try {
             editorModel = await this.loadContentCallback(contentId === 'new' ? undefined : contentId);
@@ -253,7 +261,13 @@ export class H5PEditorComponent extends HTMLElement {
             }
         }
         catch (error) {
+            if (renderId !== this.lastRenderId) {
+                return;
+            }
             this.root.innerHTML = `<p>Error loading H5P content from server: ${error.message}`;
+            return;
+        }
+        if (renderId !== this.lastRenderId) {
             return;
         }
         const scriptLoadAlert = document.createElement('div');
@@ -285,6 +299,9 @@ export class H5PEditorComponent extends HTMLElement {
             scriptLoadAlert.textContent =
                 'The H5P editor scripts could not be loaded. Reload the page to try again.';
             throw error;
+        }
+        if (renderId !== this.lastRenderId) {
+            return;
         }
         scriptLoadAlert.remove();
         // Create the necessary DOM tree.

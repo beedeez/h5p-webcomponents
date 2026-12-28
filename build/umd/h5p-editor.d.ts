@@ -69,6 +69,7 @@ export declare class H5PEditorComponent extends HTMLElement {
     private privateLoadContentCallback;
     private resizeObserver;
     private root;
+    private lastRenderId;
     private static initTemplate;
     /**
      * Called when one of the attributes in observedAttributes changes.
