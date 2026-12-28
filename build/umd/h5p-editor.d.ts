@@ -11,8 +11,8 @@ declare global {
 }
 export declare class H5PEditorComponent extends HTMLElement {
     constructor();
-    get contentId(): string | undefined;
-    set contentId(contentId: string | undefined);
+    get contentId(): string;
+    set contentId(contentId: string);
     /**
      * Called when the component needs to load data about content. The endpoint
      * called in here combines the results of H5PEditor.render(...) and
@@ -69,7 +69,6 @@ export declare class H5PEditorComponent extends HTMLElement {
     private privateLoadContentCallback;
     private resizeObserver;
     private root;
-    private renderSeq;
     private static initTemplate;
     /**
      * Called when one of the attributes in observedAttributes changes.
