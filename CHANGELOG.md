@@ -3,6 +3,76 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.15](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.14...v11.0.15) (2026-12-20)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.14](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.13...v11.0.14) (2026-12-20)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.13](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.12...v11.0.13) (2026-12-20)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.12](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.11...v11.0.12) (2026-12-19)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.11](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.10...v11.0.11) (2026-12-19)
+
+### Bug Fixes
+
+- **webcomponents:** keep reload guidance for an absent editor ([#4731](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4731)) ([6a0c7cf](https://github.com/Lumieducation/H5P-Nodejs-library/commit/6a0c7cfc6e12c523d9f5746c1a29237415515c57))
+
+## [11.0.10](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.9...v11.0.10) (2026-12-10)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.6](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.5...v11.0.6) (2026-12-06)
+
+### Bug Fixes
+
+- **webcomponents:** wait for editor script dependencies ([#4708](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4708)) ([269f6b9](https://github.com/Lumieducation/H5P-Nodejs-library/commit/269f6b952cddb074037dcdd8bcbc6b2743fab7ba))
+
+## [11.0.5](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.4...v11.0.5) (2026-12-05)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.3...v11.0.4) (2026-12-04)
+
+### Bug Fixes
+
+- **webcomponents:** preserve editor frame height across opaque origins ([#4703](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4703)) ([75ca9f1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/75ca9f11884075778fafa0d4b66fa04fabba4f5a))
+- **webcomponents:** show reload guidance when editor scripts fail ([#4704](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4704)) ([c00c472](https://github.com/Lumieducation/H5P-Nodejs-library/commit/c00c47205147bedaa93850bd0f80ae26f9b6d87d))
+
+## [11.0.3](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.2...v11.0.3) (2026-12-03)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.2](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.1...v11.0.2) (2026-12-03)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+## [11.0.1](https://github.com/Lumieducation/h5p-webcomponents/compare/v11.0.0...v11.0.1) (2026-12-03)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+# [11.0.0](https://github.com/Lumieducation/h5p-webcomponents/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/h5p-webcomponents/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/h5p-webcomponents/issues/4588)
+- **h5p-webcomponents:** handle an empty editor load result ([#4679](https://github.com/Lumieducation/h5p-webcomponents/issues/4679)) ([fdaf435](https://github.com/Lumieducation/h5p-webcomponents/commit/fdaf43577a71ecf6e393faca430a03cf96fa9327))
+- **h5p-webcomponents:** handle failed script dependencies ([#4680](https://github.com/Lumieducation/h5p-webcomponents/issues/4680)) ([5d7fff9](https://github.com/Lumieducation/h5p-webcomponents/commit/5d7fff91ee9ad0fe3bb50038b2d42b3d1ea85894))
+- **h5p-webcomponents:** pass empty JSON parameters to new editors ([#4687](https://github.com/Lumieducation/h5p-webcomponents/issues/4687)) ([3bf6254](https://github.com/Lumieducation/h5p-webcomponents/commit/3bf625461e411f8ccf37aa09c073ecd0b0c37f8c))
+
+### BREAKING CHANGES
+
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/h5p-webcomponents/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-webcomponents

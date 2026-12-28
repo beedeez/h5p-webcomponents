@@ -23,11 +23,11 @@ export class H5PEditorComponent extends HTMLElement {
         H5PEditorComponent.initTemplate();
     }
 
-    public get contentId(): string | undefined {
+    public get contentId(): string {
         return this.getAttribute('content-id') ?? undefined;
     }
 
-    public set contentId(contentId: string | undefined) {
+    public set contentId(contentId: string) {
         if (!contentId) {
             this.removeAttribute('content-id');
         } else {
@@ -69,8 +69,7 @@ export class H5PEditorComponent extends HTMLElement {
         const mustRender = this.privateLoadContentCallback !== callback;
         this.privateLoadContentCallback = callback;
         if (mustRender) {
-            // render() is async; race-safe via renderSeq
-            void this.render(this.contentId);
+            this.render(this.contentId);
         }
     }
 
@@ -117,12 +116,11 @@ export class H5PEditorComponent extends HTMLElement {
         }
     >;
 
-    private resizeObserver: ResizeObserver | null;
+    private resizeObserver: ResizeObserver;
 
-    private root: HTMLElement | null;
+    private root: HTMLElement;
 
-    // Race condition protection: monotonically increasing sequence for render calls.
-    private renderSeq = 0;
+    private lastRenderId = 0;
 
     private static initTemplate(): void {
         // We create the static template only once
@@ -166,9 +164,11 @@ export class H5PEditorComponent extends HTMLElement {
      * Called when the component is added to the DOM.
      */
     public async connectedCallback(): Promise<void> {
-        // Prevent template duplication on reconnects.
+        // A component moved in the DOM connects again and would get a second editor.
         if (!this.querySelector('.h5p-editor-component-root')) {
-            this.appendChild(H5PEditorComponent.template.content.cloneNode(true));
+            this.appendChild(
+                H5PEditorComponent.template.content.cloneNode(true)
+            );
         }
         this.root = this.querySelector('.h5p-editor-component-root');
 
@@ -203,15 +203,12 @@ export class H5PEditorComponent extends HTMLElement {
      * resized, e.g. because the some
      */
     public resize = (): void => {
-        const h5pEditorIframe = this.querySelector(
-            '.h5p-editor-iframe'
-        ) as HTMLIFrameElement;
-        if (h5pEditorIframe) {
-            const newHeight =
-                h5pEditorIframe.contentWindow?.document?.body?.scrollHeight;
-            if (newHeight !== undefined) {
-                h5pEditorIframe.style.height = `${h5pEditorIframe.contentWindow.document.body.scrollHeight.toString()}px`;
-            }
+        const frame =
+            this.querySelector<HTMLIFrameElement>('.h5p-editor-iframe');
+        // A cross-origin frame has no accessible contentDocument.
+        const height = frame?.contentDocument?.body?.scrollHeight;
+        if (frame && height !== undefined) {
+            frame.style.height = `${height}px`;
         }
     };
 
@@ -366,8 +363,10 @@ export class H5PEditorComponent extends HTMLElement {
             return;
         }
 
-        // Race condition protection: only the latest render call is allowed to touch the DOM.
-        const mySeq = ++this.renderSeq;
+        // Connecting, the content id and the load callback each start a render. Only the latest
+        // one may touch the DOM, or the editor shows twice.
+        this.lastRenderId += 1;
+        const renderId = this.lastRenderId;
 
         let editorModel: IEditorModel & {
             library?: string;
@@ -378,17 +377,24 @@ export class H5PEditorComponent extends HTMLElement {
             editorModel = await this.loadContentCallback(
                 contentId === 'new' ? undefined : contentId
             );
-        } catch (error) {
-            if (mySeq === this.renderSeq && this.root) {
-                this.root.innerHTML = `<p>Error loading H5P content from server: ${error.message}`;
+            if (!editorModel) {
+                throw new Error('No editor model was returned.');
             }
+        } catch (error) {
+            if (renderId !== this.lastRenderId) {
+                return;
+            }
+            this.root.innerHTML = `<p>Error loading H5P content from server: ${error.message}`;
             return;
         }
 
-        // Abort if a newer render started while awaiting loadContentCallback.
-        if (mySeq !== this.renderSeq) {
+        if (renderId !== this.lastRenderId) {
             return;
         }
+
+        const scriptLoadAlert = document.createElement('div');
+        scriptLoadAlert.setAttribute('role', 'alert');
+        this.root.replaceChildren(scriptLoadAlert);
 
         // We have to prevent H5P from initializing when the h5p.js file is
         // loaded.
@@ -408,22 +414,30 @@ export class H5PEditorComponent extends HTMLElement {
         // As the editor adds an iframe anyway and styles don't really matter, we
         // only add the global editor scripts to the whole page, but not the styles
         // (to avoid side effects).
-        await addScripts(
-            editorModel.scripts,
-            document.getElementsByTagName('head')[0]
-        );
-
-        // Abort if a newer render started while awaiting addScripts.
-        if (mySeq !== this.renderSeq) {
-            return;
+        try {
+            await addScripts(
+                editorModel.scripts,
+                document.getElementsByTagName('head')[0],
+                true
+            );
+            // A script can fire load without registering the editor. Check
+            // before creating a hidden editor or attaching global listeners.
+            if (typeof ns === 'undefined' || typeof ns?.Editor !== 'function') {
+                window.H5P.preventInit = false;
+                throw new TypeError(
+                    'H5P editor scripts did not register ns.Editor.'
+                );
+            }
+        } catch (error) {
+            scriptLoadAlert.textContent =
+                'The H5P editor scripts could not be loaded. Reload the page to try again.';
+            throw error;
         }
 
-        if (!this.root) {
+        if (renderId !== this.lastRenderId) {
             return;
         }
-
-        // Reset DOM tree inside component (moved AFTER async work to prevent races).
-        this.root.innerHTML = '';
+        scriptLoadAlert.remove();
 
         // Create the necessary DOM tree.
         const h5pCreateDiv = document.createElement('div');
@@ -492,18 +506,9 @@ export class H5PEditorComponent extends HTMLElement {
         H5PEditor.enableContentHub =
             editorModel.integration.editor.enableContentHub || false;
 
-        // Abort if a newer render started before instantiating the editor.
-        if (mySeq !== this.renderSeq) {
-            return;
-        }
-
         if (contentId === 'new') {
             // Create an empty editor for new content
-            this.editorInstance = new ns.Editor(
-                undefined,
-                undefined,
-                h5pEditorDiv
-            );
+            this.editorInstance = new ns.Editor(undefined, '{}', h5pEditorDiv);
         } else {
             // Load the editor with populated parameters for existing content
             this.editorInstance = new ns.Editor(
@@ -516,9 +521,6 @@ export class H5PEditorComponent extends HTMLElement {
             );
         }
 
-        // Only reveal if this render is still current.
-        if (mySeq === this.renderSeq) {
-            h5pCreateDiv.hidden = false;
-        }
+        h5pCreateDiv.hidden = false;
     }
 }
